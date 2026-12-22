@@ -1,0 +1,23 @@
+name: Supabase keep-alive
+
+# Pings /api/health every 3 days so the free Supabase project never pauses.
+# Set the repository secret HEALTH_URL (e.g. https://your-domain.com/api/health).
+
+on:
+  schedule:
+    - cron: "0 9 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping health endpoint
+        env:
+          HEALTH_URL: ${{ secrets.HEALTH_URL }}
+        run: |
+          if [ -z "$HEALTH_URL" ]; then
+            echo "HEALTH_URL secret not set yet; skipping."
+            exit 0
+          fi
+          curl -fsS --retry 3 --max-time 30 "$HEALTH_URL"
