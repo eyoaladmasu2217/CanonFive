@@ -1,26 +1,29 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+body { background: #151517; color: #faf8f1; font-family: var(--font-geist-sans), Arial, sans-serif; }
+main { width: min(1080px, 90%); margin: auto; }
+header, footer, .pick { display: flex; align-items: center; justify-content: space-between; }
+header { border-bottom: 1px solid #38383b; padding: 22px 0; font: 11px var(--font-geist-mono), monospace; letter-spacing: .12em; color: #bbb; }
+strong { font: 800 24px var(--font-geist-sans), sans-serif; letter-spacing: -.06em; color: white; }
+span { color: #ff7046; }
+section { display: grid; grid-template-columns: 1.15fr 1fr; gap: 9%; padding: 6vh 0; align-items: center; }
+h1 { font-size: clamp(40px, 5vw, 68px); font-weight: 700; line-height: 1.1; letter-spacing: -.065em; }
+p { color: #bab8be; margin-top: 12px; }
+button, select { cursor: pointer; }
+.tabs { display: flex; padding: 4px; background: #29292d; border-radius: 12px; margin: 28px 0 12px; }
+.tabs button { flex: 1; border-radius: 9px; padding: 10px 0; font-size: 14px; }
+[aria-pressed=true] { background: #faf8f1; color: #151517; font-weight: 600; }
+.pick { border-bottom: 1px solid #39393e; padding: 10px 0; font-size: 14px; }
+.pick input { width: 60%; padding: 8px; font-size: 16px; }
+select { color-scheme: dark; max-width: 40%; }
+footer { margin-top: 20px; color: #bbb; font-size: 14px; }
+footer button:hover { color: white; text-decoration: underline; }
+.preview { width: min(100%, 400px); margin: auto; }
+svg { width: 100%; height: auto; border-radius: 18px; box-shadow: 0 15px 90px #ff704620; }
+.download { width: 100%; padding: 15px; background: #e3fb74; border-radius: 12px; color: #171715; font-weight: 700; margin-top: 20px; }
+.download:disabled { cursor: default; background: #363639; color: #ccc; }
+@media (max-width: 780px) {
+  section { grid-template-columns: 1fr; gap: 36px; }
+  main { max-width: 520px; }
+  header { font-size: 9px; }
 }

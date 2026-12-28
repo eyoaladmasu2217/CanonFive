@@ -1,69 +1,109 @@
-import Image from "next/image";
+﻿"use client";
+
+import { useRef, useState } from "react";
+
+const categories = ["Album", "TV show", "Film", "Book"];
+const examples = ["In Rainbows", "Severance", "Moonlight", "The Left Hand of Darkness", "Hades"];
+const colors = ["#ff7046", "#a39aff", "#e3fb74", "#69dac4", "#ffa7cb"];
 
 export default function Home() {
+  const [mode, setMode] = useState("Canon");
+  const [wild, setWild] = useState("Video game");
+  const [titles, setTitles] = useState(examples.map(() => ""));
+  const [error, setError] = useState(false);
+  const preview = useRef<SVGSVGElement>(null);
+  const count = titles.slice(0, 4).filter(t => t.trim()).length;
+  const labels = [...categories, wild];
+
+  async function download() {
+    if (!preview.current || count < 4) return;
+    setError(false);
+    const svg = new XMLSerializer().serializeToString(preview.current);
+    const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = 1200;
+      canvas.height = 1500;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error();
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const link = document.createElement("a");
+      link.href = canvas.toDataURL();
+      link.download = "canonfive-" + mode.toLowerCase() + ".png";
+      link.click();
+    } catch {
+      setError(true);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main>
+      <header><strong>CanonFive<span>✳</span></strong> TASTE CARD STUDIO</header>
+      <section>
+        <div>
+          <h1>Pick your five<span>.</span></h1>
+          <p>Four essentials and an optional wildcard. No account needed.</p>
+          <div className="tabs">
+            {["Canon", "Now"].map((name, i) => (
+              <button key={name} aria-pressed={mode === name} onClick={() => setMode(name)}>
+                {i ? "Now · This month" : "Canon · All time"}
+              </button>
+            ))}
+          </div>
+          {labels.map((label, i) => (
+            <div className="pick" key={i}>
+              {i === 4 ? (
+                <select aria-label="Optional wildcard category" value={wild} onChange={e => {
+                  setWild(e.target.value);
+                  setTitles([...titles.slice(0, 4), ""]);
+                }}>
+                  <option>Video game</option><option>Anime / Manga</option>
+                </select>
+              ) : <label htmlFor={"pick"+i}>{label}</label>}
+              <input id={"pick"+i} aria-label={label} required={i < 4} maxLength={48}
+                placeholder={i === 4 ? "Optional" : examples[i]} value={titles[i]}
+                onChange={e => setTitles(titles.map((t,j) => j === i ? e.target.value : t))} />
+            </div>
+          ))}
+          <footer>
+            <button onClick={() => setTitles([...examples.slice(0,4), wild === "Video game" ? "Hades" : "Akira"])}>Try an example</button>
+            <button onClick={() => setTitles(examples.map(() => ""))}>Clear picks</button>
+          </footer>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="preview">
+          <svg ref={preview} viewBox="0 0 400 500" width="400" height="500" role="img" aria-label="Taste card preview" fontFamily="Arial, sans-serif">
+            <rect width="400" height="500" fill="#f6f2e7"/>
+            {colors.map((c,i) => <circle key={c} cx={299+i*15} cy="51" r="19" fill={c} stroke="#171715" strokeWidth="1.5"/>)}
+            <text x="24" y="66" fontSize="46" fontWeight="900">My {mode}</text>
+            {labels.map((label,i) => {
+              const title = titles[i].trim();
+              return <g key={i} transform={"translate(24 "+(96+i*69)+")"}>
+                <path d="M0 0H352" stroke="#aaa79e"/>
+                <rect y="15" width="38" height="38" rx={i%2 ? 4 : 19} fill={colors[i]}/>
+                <text x="19" y="39" textAnchor="middle" fontSize="14" fontWeight="bold">0{i+1}</text>
+                <text x="54" y="24" fontSize="10" letterSpacing="2">{label.toUpperCase()}</text>
+                <text x="54" y="51" fontWeight="bold" fill={title ? "#171715" : "#817d74"}
+                  fontSize={title.length > 30 ? 15 : 22}
+                  textLength={title.length > 20 ? 296 : undefined} lengthAdjust="spacingAndGlyphs">
+                  {title || (i === 4 ? "Wildcard" : "Your pick")}
+                </text>
+              </g>;
+            })}
+            <path d="M24 441H376" stroke="black"/>
+            <text x="24" y="477" fontWeight="900" fontSize="20">CanonFive</text>
+            <text x="376" y="476" textAnchor="end" fontSize="12">Compare with me ↗</text>
+          </svg>
+          <button className="download" disabled={count < 4} onClick={download}>
+            {count < 4 ? count + " / 4 essentials selected" : "Download PNG ↓"}
+          </button>
+          {error && <p role="alert">Download failed. Please try again.</p>}
         </div>
-      </main>
-    </div>
+      </section>
+    </main>
   );
 }
